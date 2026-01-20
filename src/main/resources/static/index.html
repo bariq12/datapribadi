@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Aplikasi Data Pribadi</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body>
+
+<div class="container mt-4">
+    <h3 class="mb-3">Aplikasi Data Pribadi</h3>
+
+    <!-- Search & Add -->
+    <div class="d-flex mb-3">
+        <input type="text" id="searchInput" class="form-control me-2" placeholder="Cari NIK / Nama">
+        <button class="btn btn-primary" onclick="showForm()">Tambah</button>
+    </div>
+
+    <!-- Table -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>NIK</th>
+            <th>Nama Lengkap</th>
+            <th>Jenis Kelamin</th>
+            <th>Tanggal Lahir</th>
+            <th>Alamat</th>
+            <th>Negara</th>
+            <th width="160">Action</th>
+        </tr>
+        </thead>
+        <tbody id="dataTable"></tbody>
+    </table>
+</div>
+
+<!-- Modal Form -->
+<div class="modal fade" id="dataModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Form Data Pribadi</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" id="mode">
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label>NIK *</label>
+                        <input type="number" id="nik" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label>Nama Lengkap *</label>
+                        <input type="text" id="namaLengkap" class="form-control">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label>Jenis Kelamin</label><br>
+                        <input type="radio" name="jk" value="Pria"> Pria
+                        <input type="radio" name="jk" value="Wanita" class="ms-3"> Wanita
+                    </div>
+                    <div class="col-md-6">
+                        <label>Tanggal Lahir</label>
+                        <input type="date" id="tanggalLahir" class="form-control">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label>Alamat</label>
+                    <textarea id="alamat" class="form-control"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label>Negara</label>
+                    <select id="negara" class="form-select">
+                        <option value="">-- Pilih Negara --</option>
+                        <option>Indonesia</option>
+                        <option>Malaysia</option>
+                        <option>Singapura</option>
+                    </select>
+                </div>
+
+                <div class="text-danger" id="errorMsg"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="saveData()">Simpan</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Delete -->
+<div class="modal fade" id="deleteModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <p id="deleteText"></p>
+                <button class="btn btn-danger" onclick="confirmDelete()">OK</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const API_URL = "http://localhost:8081/api/datapribadi";
+let deleteNik = null;
+
+$(document).ready(loadData);
+
+// Load Data
+function loadData() {
+    $.get(API_URL, function (data) {
+        renderTable(data);
+    });
+}
+
+// Render Table
+function renderTable(data) {
+    let rows = "";
+    data.forEach(d => {
+        rows += `
+        <tr>
+            <td>${d.nik}</td>
+            <td>${d.namaLengkap}</td>
+            <td>${d.jenisKelamin ?? "-"}</td>
+            <td>${d.tanggalLahir ?? "-"}</td>
+            <td>${d.alamat ?? "-"}</td>
+            <td>${d.negara ?? "-"}</td>
+            <td>
+                <button class="btn btn-info btn-sm" onclick="editData(${d.nik})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteData(${d.nik}, '${d.namaLengkap}')">Hapus</button>
+            </td>
+        </tr>`;
+    });
+    $("#dataTable").html(rows);
+}
+
+// Search
+$("#searchInput").on("keyup", function () {
+    const keyword = $(this).val().toLowerCase();
+    $("#dataTable tr").filter(function () {
+        $(this).toggle($(this).text().toLowerCase().indexOf(keyword) > -1);
+    });
+});
+
+// Show Form
+function showForm() {
+    $("#mode").val("add");
+    $("#dataModal input, textarea, select").val("");
+    $("input[name='jk']").prop("checked", false);
+    $("#nik").prop("disabled", false);
+    $("#errorMsg").text("");
+    new bootstrap.Modal("#dataModal").show();
+}
+
+// Save
+function saveData() {
+    const data = {
+        nik: $("#nik").val(),
+        namaLengkap: $("#namaLengkap").val(),
+        jenisKelamin: $("input[name='jk']:checked").val(),
+        tanggalLahir: $("#tanggalLahir").val(),
+        alamat: $("#alamat").val(),
+        negara: $("#negara").val()
+    };
+
+    if (!data.nik || !data.namaLengkap) {
+        $("#errorMsg").text("NIK dan Nama Lengkap wajib diisi!");
+        return;
+    }
+
+    const method = $("#mode").val() === "edit" ? "PUT" : "POST";
+    const url = method === "PUT" ? API_URL + "/" + data.nik : API_URL;
+
+    $.ajax({
+        url: url,
+        method: method,
+        contentType: "application/json",
+        data: JSON.stringify(data),
+        success: function () {
+            loadData();
+            bootstrap.Modal.getInstance(document.getElementById("dataModal")).hide();
+        }
+    });
+}
+
+// Edit
+function editData(nik) {
+    $.get(API_URL + "/" + nik, function (d) {
+        $("#mode").val("edit");
+        $("#nik").val(d.nik).prop("disabled", true);
+        $("#namaLengkap").val(d.namaLengkap);
+        $("input[name='jk'][value='" + d.jenisKelamin + "']").prop("checked", true);
+        $("#tanggalLahir").val(d.tanggalLahir);
+        $("#alamat").val(d.alamat);
+        $("#negara").val(d.negara);
+        new bootstrap.Modal("#dataModal").show();
+    });
+}
+
+// Delete
+function deleteData(nik, nama) {
+    deleteNik = nik;
+    $("#deleteText").text("Hapus data " + nama + " ?");
+    new bootstrap.Modal("#deleteModal").show();
+}
+
+function confirmDelete() {
+    $.ajax({
+        url: API_URL + "/" + deleteNik,
+        method: "DELETE",
+        success: function () {
+            loadData();
+            bootstrap.Modal.getInstance(document.getElementById("deleteModal")).hide();
+        }
+    });
+}
+</script>
+
+</body>
+</html>

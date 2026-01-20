@@ -1,0 +1,5 @@
+com\example\datapribadi\repository\DataPribadiRepository.class
+com\example\datapribadi\controller\DataPribadiController.class
+com\example\datapribadi\model\DataPribadi.class
+com\example\datapribadi\service\DataPribadiService.class
+com\example\datapribadi\DatapribadiApplication.class
