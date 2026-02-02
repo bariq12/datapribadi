@@ -17,6 +17,19 @@ public class DataPribadiController {
         this.service = service;
     }
 
+    @PostMapping
+    public DataPribadi create(@RequestBody DataPribadi data) {
+        System.out.println("CREATE JK = " + data.getJenisKelamin());
+        return service.save(data);
+    }
+
+    @PutMapping("/{nik}")
+    public DataPribadi update(@PathVariable Long nik, @RequestBody DataPribadi data) {
+        data.setNik(nik);
+        System.out.println("UPDATE JK = " + data.getJenisKelamin());
+        return service.save(data);
+    }
+
     @GetMapping
     public List<DataPribadi> getAll() {
         return service.findAll();
@@ -25,17 +38,6 @@ public class DataPribadiController {
     @GetMapping("/{nik}")
     public DataPribadi getByNik(@PathVariable Long nik) {
         return service.findByNik(nik);
-    }
-
-    @PostMapping
-    public DataPribadi create(@RequestBody DataPribadi data) {
-        return service.save(data);
-    }
-
-    @PutMapping("/{nik}")
-    public DataPribadi update(@PathVariable Long nik, @RequestBody DataPribadi data) {
-        data.setNik(nik);
-        return service.save(data);
     }
 
     @DeleteMapping("/{nik}")

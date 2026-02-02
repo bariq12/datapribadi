@@ -13,8 +13,10 @@ public class DataPribadi {
 
     @Column(nullable = false)
     private String namaLengkap;
-
+    
+    @Column(name = "jenis_kelamin")
     private String jenisKelamin;
+
     private LocalDate tanggalLahir;
 
     @Column(columnDefinition = "TEXT")

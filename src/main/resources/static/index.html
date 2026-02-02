@@ -40,9 +40,10 @@
 </div>
 
 <!-- Modal Form -->
-<div class="modal fade" id="dataModal">
+<div class="modal fade" id="dataModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
+
             <div class="modal-header">
                 <h5 class="modal-title">Form Data Pribadi</h5>
                 <button class="btn-close" data-bs-dismiss="modal"></button>
@@ -64,10 +65,15 @@
 
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <label>Jenis Kelamin</label><br>
-                        <input type="radio" name="jk" value="Pria"> Pria
-                        <input type="radio" name="jk" value="Wanita" class="ms-3"> Wanita
+                        <label>Jenis Kelamin *</label><br>
+
+                        <input type="radio" name="jk" id="jkPria" value="Pria">
+                        <label for="jkPria">Pria</label>
+
+                        <input type="radio" name="jk" id="jkWanita" value="Wanita" class="ms-3">
+                        <label for="jkWanita">Wanita</label>
                     </div>
+
                     <div class="col-md-6">
                         <label>Tanggal Lahir</label>
                         <input type="date" id="tanggalLahir" class="form-control">
@@ -93,20 +99,21 @@
             </div>
 
             <div class="modal-footer">
-                <button class="btn btn-success" onclick="saveData()">Simpan</button>
+                <button type="button" class="btn btn-success" onclick="saveData()">Simpan</button>
                 <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
             </div>
+
         </div>
     </div>
 </div>
 
 <!-- Modal Delete -->
-<div class="modal fade" id="deleteModal">
+<div class="modal fade" id="deleteModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-body text-center">
                 <p id="deleteText"></p>
-                <button class="btn btn-danger" onclick="confirmDelete()">OK</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">OK</button>
                 <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
             </div>
         </div>
@@ -136,10 +143,10 @@ function renderTable(data) {
         <tr>
             <td>${d.nik}</td>
             <td>${d.namaLengkap}</td>
-            <td>${d.jenisKelamin ?? "-"}</td>
-            <td>${d.tanggalLahir ?? "-"}</td>
-            <td>${d.alamat ?? "-"}</td>
-            <td>${d.negara ?? "-"}</td>
+            <td>${d.jenisKelamin || "-"}</td>
+            <td>${d.tanggalLahir || "-"}</td>
+            <td>${d.alamat || "-"}</td>
+            <td>${d.negara || "-"}</td>
             <td>
                 <button class="btn btn-info btn-sm" onclick="editData(${d.nik})">Edit</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteData(${d.nik}, '${d.namaLengkap}')">Hapus</button>
@@ -169,10 +176,13 @@ function showForm() {
 
 // Save
 function saveData() {
+    const jkVal = $("input[name='jk']:checked").val();
+
+
     const data = {
         nik: $("#nik").val(),
         namaLengkap: $("#namaLengkap").val(),
-        jenisKelamin: $("input[name='jk']:checked").val(),
+        jenisKelamin: jkVal,
         tanggalLahir: $("#tanggalLahir").val(),
         alamat: $("#alamat").val(),
         negara: $("#negara").val()
@@ -180,6 +190,11 @@ function saveData() {
 
     if (!data.nik || !data.namaLengkap) {
         $("#errorMsg").text("NIK dan Nama Lengkap wajib diisi!");
+        return;
+    }
+
+    if (!jkVal) {
+        $("#errorMsg").text("Jenis Kelamin wajib dipilih!");
         return;
     }
 
@@ -204,10 +219,13 @@ function editData(nik) {
         $("#mode").val("edit");
         $("#nik").val(d.nik).prop("disabled", true);
         $("#namaLengkap").val(d.namaLengkap);
+
         $("input[name='jk'][value='" + d.jenisKelamin + "']").prop("checked", true);
+
         $("#tanggalLahir").val(d.tanggalLahir);
         $("#alamat").val(d.alamat);
         $("#negara").val(d.negara);
+
         new bootstrap.Modal("#dataModal").show();
     });
 }
